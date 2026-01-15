@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { message } from 'antd'
 import { motion } from 'framer-motion'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Mail, Lock } from 'lucide-react'
@@ -17,11 +18,11 @@ const Login = () => {
     try {
       const { error } = await signIn(email, password)
       if (error) throw error
+      message.success('欢迎回家！登录成功 🐱')
       navigate('/')
     } catch (error) {
       console.log(error);
-      
-      alert(error.message)
+      message.error(error.message || '登录失败，请检查邮箱和密码')
     } finally {
       setLoading(false)
     }

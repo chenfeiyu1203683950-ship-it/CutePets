@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { message } from 'antd'
 import { motion } from 'framer-motion'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, User, Mail, Lock, Heart } from 'lucide-react'
@@ -18,10 +19,10 @@ const Register = () => {
         try {
             const { error } = await signUp(email, password, { full_name: name })
             if (error) throw error
-            alert('注册成功！')
+            message.success('注册成功！快去登录吧 🎉')
             navigate('/')
         } catch (error) {
-            alert(error.message)
+            message.error(error.message || '注册失败，请稍后重试')
         } finally {
             setLoading(false)
         }

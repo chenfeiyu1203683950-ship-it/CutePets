@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 
-const PetCard = React.memo(({ id, name, type, tags, image, liked }) => {
+const PetCard = React.memo(({ id, name, type, tags, image, liked, onToggleLike }) => {
   return (
     <motion.div
       whileHover={{ y: -8 }}
@@ -29,11 +29,16 @@ const PetCard = React.memo(({ id, name, type, tags, image, liked }) => {
 
         <motion.button
           whileTap={{ scale: 0.8 }}
-          className="absolute top-3 right-3 z-20 w-10 h-10 bg-white/50 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-colors"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onToggleLike && onToggleLike(id);
+          }}
+          className="absolute top-3 right-3 z-20 w-10 h-10 bg-white/50 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-colors border-none cursor-pointer"
         >
           <Heart
-            className={`w-5 h-5 ${
-              liked ? "fill-primary text-primary" : "text-text-light"
+            className={`w-5 h-5 transition-colors ${
+              liked ? "fill-red-500 text-red-500" : "text-gray-600"
             }`}
           />
         </motion.button>

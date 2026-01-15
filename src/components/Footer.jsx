@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 
 const Footer = () => {
   return (
@@ -19,10 +20,10 @@ const Footer = () => {
             {/* Links */}
             <div className="flex flex-col gap-3">
                 <h4 className="font-bold text-text-main mb-2">关于</h4>
-                <a href="#" className="text-text-light hover:text-primary transition-colors text-sm">我们的故事</a>
-                <a href="#" className="text-text-light hover:text-primary transition-colors text-sm">领养流程</a>
-                <a href="#" className="text-text-light hover:text-primary transition-colors text-sm">常见问题 FAQ</a>
-                <a href="#" className="text-text-light hover:text-primary transition-colors text-sm">加入我们</a>
+                <Link to="/about" className="text-text-light hover:text-primary transition-colors text-sm">我们的故事</Link>
+                <Link to="/gallery" className="text-text-light hover:text-primary transition-colors text-sm">领养流程</Link>
+                <Link to="/about" className="text-text-light hover:text-primary transition-colors text-sm">常见问题 FAQ</Link>
+                <Link to="/register" className="text-text-light hover:text-primary transition-colors text-sm">加入我们</Link>
             </div>
 
             {/* Newsletter */}

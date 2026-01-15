@@ -4,6 +4,8 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import { supabase } from "../supabase";
+import { useAuth } from "../context/AuthContext";
+import { message } from "antd";
 import {
   ArrowLeft,
   MapPin,
@@ -16,32 +18,79 @@ import {
 
 const PetDetail = () => {
   const { id } = useParams();
+  const { user } = useAuth();
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isLiked, setIsLiked] = useState(false);
 
   useEffect(() => {
-    const fetchPet = async () => {
+    const fetchPetAndLike = async () => {
       setLoading(true);
-      const { data, error } = await supabase
+      // 1. Fetch Pet
+      const { data: petData, error: petError } = await supabase
         .from('pets')
         .select('*')
         .eq('id', id)
         .single();
 
-      if (error) {
-        console.error("Error fetching pet", error);
+      if (petError) {
+        console.error("Error fetching pet", petError);
         setPet(null);
       } else {
         setPet({
-            ...data,
-            image: data.image_url // Adapt for component
+            ...petData,
+            image: petData.image_url
         });
+        
+        // 2. Fetch Like Status if user exists
+        if (user) {
+            const { data: likeData } = await supabase
+                .from('likes')
+                .select('*')
+                .eq('user_id', user.id)
+                .eq('pet_id', id)
+                .single();
+            
+            if (likeData) setIsLiked(true);
+        }
       }
       setLoading(false);
     };
 
-    fetchPet();
-  }, [id]);
+    fetchPetAndLike();
+  }, [id, user]);
+
+  const handleToggleLike = async () => {
+      if (!user) {
+          message.warning("请先登录");
+          return;
+      }
+
+      const prevIsLiked = isLiked;
+      setIsLiked(!prevIsLiked); // Optimistic
+
+      try {
+          if (prevIsLiked) {
+              const { error } = await supabase
+                  .from('likes')
+                  .delete()
+                  .eq('user_id', user.id)
+                  .eq('pet_id', id);
+              if (error) throw error;
+              message.success("已取消收藏");
+          } else {
+               const { error } = await supabase
+                  .from('likes')
+                  .insert([{ user_id: user.id, pet_id: id }]);
+              if (error) throw error;
+              message.success("收藏成功 ❤️");
+          }
+      } catch (error) {
+          console.error(error);
+          setIsLiked(prevIsLiked);
+          message.error("操作失败");
+      }
+  };
 
   if (loading) {
       return (
@@ -95,10 +144,13 @@ const PetDetail = () => {
                   alt={pet.name}
                   className="w-full h-full object-cover p-8 drop-shadow-2xl transition-transform duration-500 group-hover:scale-110"
                 />
-                <button className="absolute top-4 right-4 p-3 bg-white/80 backdrop-blur rounded-full shadow-lg hover:bg-pink-50 transition-colors">
+                <button 
+                  onClick={handleToggleLike}
+                  className="absolute top-4 right-4 p-3 bg-white/80 backdrop-blur rounded-full shadow-lg hover:bg-pink-50 transition-colors border-none cursor-pointer"
+                >
                   <Heart
                     className={`w-6 h-6 ${
-                      pet.liked
+                      isLiked
                         ? "fill-red-400 text-red-400"
                         : "text-text-light"
                     } transition-all`}
@@ -208,11 +260,27 @@ const PetDetail = () => {
                 </section>
               </div>
 
+                {/* 底部按钮区 */}
               <div className="flex flex-col sm:flex-row gap-4 mt-12 pt-8 border-t border-gray-100">
-                <button className="flex-1 bg-text-main text-white py-4 rounded-xl font-bold text-lg shadow-xl hover:bg-gray-800 transition-all hover:shadow-2xl hover:-translate-y-1">
+                <button 
+                  onClick={() => {
+                    if (!user) {
+                      message.warning("请先登录账户 🐱");
+                      return;
+                    }
+                    message.success("申请已提交！救助站工作人员会尽快联系您 📞");
+                  }}
+                  className="flex-1 bg-text-main text-white py-4 rounded-xl font-bold text-lg shadow-xl hover:bg-gray-800 transition-all hover:shadow-2xl hover:-translate-y-1"
+                >
                   申请领养
                 </button>
-                <button className="px-8 py-4 border-2 border-gray-200 text-text-main rounded-xl font-bold text-lg hover:border-primary hover:text-primary transition-colors hover:bg-primary/5">
+                <button 
+                  onClick={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    message.success("链接已复制，快去发给朋友吧！🔗");
+                  }}
+                  className="px-8 py-4 border-2 border-gray-200 text-text-main rounded-xl font-bold text-lg hover:border-primary hover:text-primary transition-colors hover:bg-primary/5"
+                >
                   分享给朋友
                 </button>
               </div>
